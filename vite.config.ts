@@ -273,9 +273,16 @@ export default defineConfig(({ mode }) => {
         ? [mkcert({ force: true, hosts: ["localhost"] })]
         : []),
     ],
-    // Prevent the TypeScript compiler (used by twoslash) from being bundled into
-    // the server output. TypeScript uses `__filename` which doesn't exist in ESM.
     environments: {
+      client: {
+        resolve: {
+          // Ox dynamically imports this only in Node.js. Keep the guarded import
+          // external when Rolldown resolves it during the browser build.
+          external: ["node:worker_threads"],
+        },
+      },
+      // Prevent the TypeScript compiler (used by twoslash) from being bundled into
+      // the server output. TypeScript uses `__filename` which doesn't exist in ESM.
       rsc: {
         build: {
           rollupOptions: {
